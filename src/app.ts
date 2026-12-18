@@ -1,6 +1,8 @@
 import express from "express";
+import { Request, Response, NextFunction } from "express";
 import authRoutes from "./routes/auth.routes";
 import eventRoutes from "./routes/event.routes";
+import paymentRoutes from "./routes/payment.routes";
 import rateLimit from "express-rate-limit";
 
 const app = express();
@@ -10,10 +12,32 @@ app.use(express.json());
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/events", eventRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 
 app.get("/health", (req, res) => {
   res.json({
     status: "ok",
+  });
+});
+app.get("/", (req, res) => {
+  res.json({
+    name: "Eventful API",
+    version: "1.0.0",
+    health: "/health",
+  });
+});
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+});
+
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({
+    success: false,
+    message: "Something went wrong",
   });
 });
 
