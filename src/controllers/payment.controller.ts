@@ -6,6 +6,7 @@ import Ticket from "../models/ticket.model";
 import User from "../models/user.model";
 import { initializePayment, verifyPayment } from "../services/paystack.service";
 import { isValidObjectId } from "mongoose";
+import { generateQrDataUrl } from "../services/qr.service";
 
 export const startPayment = async function (
   req: Request,
@@ -23,14 +24,14 @@ export const startPayment = async function (
     if (!eventId || !isValidObjectId(eventId)) {
       return res.status(400).json({
         success: false,
-        message: "Event is missing",
+        message: "A valid event id is required",
       });
     }
     const event = await Event.findById(eventId);
     if (!event) {
       return res.status(404).json({
         success: false,
-        message: "Event not found",
+        message: "A valid event id is required",
       });
     }
     const user = await User.findById(req.user.userId);
@@ -97,27 +98,28 @@ export const confirmPayment = async function (
           qrToken: randomUUID(),
         });
       }
+      const qrCode = await generateQrDataUrl(ticket.qrToken);
       return res.status(200).json({
         success: true,
         message: "Payment already verified",
-        data: { payment, ticket },
+        data: { payment, ticket, qrCode },
       });
     }
     const data = await verifyPayment(reference);
-    if (data.amount !== payment.amount * 100) {
-      payment.status = "failed";
-      await payment.save();
-      return res.status(400).json({
-        success: false,
-        message: "Payment amount mismatch",
-      });
-    }
     if (data.status !== "success") {
       payment.status = "failed";
       await payment.save();
       return res.status(400).json({
         success: false,
         message: "Payment not successful",
+      });
+    }
+    if (data.amount !== payment.amount * 100) {
+      payment.status = "failed";
+      await payment.save();
+      return res.status(400).json({
+        success: false,
+        message: "Payment amount mismatch",
       });
     }
     payment.status = "success";
@@ -130,10 +132,12 @@ export const confirmPayment = async function (
       paymentId: payment._id,
       qrToken: randomUUID(),
     });
+    const qrCode = await generateQrDataUrl(ticket.qrToken);
+
     return res.status(201).json({
       success: true,
       message: "Payment verified",
-      data: { payment, ticket },
+      data: { payment, ticket, qrCode },
     });
   } catch (error) {
     return next(error);
