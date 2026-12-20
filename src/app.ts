@@ -7,7 +7,7 @@ import ticketRoutes from "./routes/ticket.routes";
 import reminderRoutes from "./routes/reminder.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import shareRoutes from "./routes/share.routes";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./docs/swagger";
 import cors from "cors";
