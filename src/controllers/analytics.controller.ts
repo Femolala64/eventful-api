@@ -3,6 +3,7 @@ import { Types, isValidObjectId } from "mongoose";
 import Event from "../models/event.model";
 import Ticket from "../models/ticket.model";
 import Payment from "../models/payment.model";
+import { cache } from "../utils/cache";
 
 export const getEventAnalytics = async (
   req: Request,
@@ -44,7 +45,17 @@ export const getEventAnalytics = async (
       });
       return;
     }
-
+    const key = `analytics:${eventId}`;
+    const cached = cache.get(key);
+    if (cached) {
+      res.status(200).json({
+        success: true,
+        message: "Event analytics",
+        data: cached,
+        cached: true,
+      });
+      return;
+    }
     const ticketsSold = await Ticket.countDocuments({ eventId });
 
     const attended = await Ticket.countDocuments({
@@ -72,20 +83,24 @@ export const getEventAnalytics = async (
     const attendanceRate = ticketsSold
       ? Number(((attended / ticketsSold) * 100).toFixed(2))
       : 0;
+    const payload = {
+      event: event.title,
+      ticketsSold,
+      attended,
+      attendanceRate,
+      revenue,
+    };
+
+    cache.set(key, payload);
 
     res.status(200).json({
       success: true,
       message: "Event analytics",
-      data: {
-        event: event.title,
-        ticketsSold,
-        attended,
-        attendanceRate,
-        revenue,
-      },
+      data: payload,
+      cached: false,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 

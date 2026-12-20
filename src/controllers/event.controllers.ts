@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import Event from "../models/event.model";
 import { isValidObjectId } from "mongoose";
-
+import { cache } from "../utils/cache";
 export const createEvent = async function (
   req: Request,
   res: Response,
@@ -65,6 +65,7 @@ export const createEvent = async function (
       reminderOffsets: reminderOffsets ?? [],
       creatorId: req.user.userId,
     });
+    cache.del("events:all");
     return res.status(201).json({
       success: true,
       message: "Event created successfully",
@@ -81,14 +82,26 @@ export const getAllEvents = async function (
   next: NextFunction,
 ) {
   try {
+    const key = "events:all";
+    const cached = cache.get(key);
+    if (cached) {
+      return res.status(200).json({
+        success: true,
+        message: "Here are all the events",
+        data: cached,
+        cached: true,
+      });
+    }
     const events = await Event.find().sort({ startsAt: 1 });
+    cache.set(key, events);
     return res.status(200).json({
       success: true,
       message: "Here are all the events",
+      cached: false,
       data: events,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
