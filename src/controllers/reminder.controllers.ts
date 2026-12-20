@@ -81,9 +81,6 @@ export const createReminder = async (
   }
 };
 
-// ─────────────────────────────────────────────
-// GET MY REMINDERS
-// ─────────────────────────────────────────────
 export const getMyReminders = async (
   req: Request,
   res: Response,
@@ -109,9 +106,6 @@ export const getMyReminders = async (
   }
 };
 
-// ─────────────────────────────────────────────
-// DELETE REMINDER
-// ─────────────────────────────────────────────
 export const deleteReminder = async (
   req: Request,
   res: Response,

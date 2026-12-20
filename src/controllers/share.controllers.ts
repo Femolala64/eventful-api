@@ -10,7 +10,6 @@ export const getShareLinks = async (
   try {
     const { eventId } = req.params;
 
-    // 1. Validate eventId
     if (typeof eventId !== "string" || !isValidObjectId(eventId)) {
       res.status(400).json({
         success: false,
@@ -19,7 +18,6 @@ export const getShareLinks = async (
       return;
     }
 
-    // 2. Load the event
     const event = await Event.findById(eventId);
     if (!event) {
       res.status(404).json({
@@ -29,7 +27,6 @@ export const getShareLinks = async (
       return;
     }
 
-    // 3. Build share data
     const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
     const eventUrl = `${baseUrl}/api/v1/events/${event._id}`;
     const text = `${event.title} — ${event.venue}, ${event.startsAt.toDateString()}`;

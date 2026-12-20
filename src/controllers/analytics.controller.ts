@@ -89,9 +89,6 @@ export const getEventAnalytics = async (
   }
 };
 
-// ─────────────────────────────────────────────
-// GET CREATOR SUMMARY  (all their events)
-// ─────────────────────────────────────────────
 export const getCreatorSummary = async (
   req: Request,
   res: Response,
@@ -106,7 +103,6 @@ export const getCreatorSummary = async (
       return;
     }
 
-    // 1. All events owned by the creator
     const events = await Event.find({ creatorId: req.user.userId });
     const totalEvents = events.length;
 
@@ -125,21 +121,17 @@ export const getCreatorSummary = async (
       return;
     }
 
-    // 2. Collect all event IDs
     const eventIds = events.map((e) => e._id);
 
-    // 3. Total tickets sold across all events
     const totalTicketsSold = await Ticket.countDocuments({
       eventId: { $in: eventIds },
     });
 
-    // 4. Total attended across all events
     const totalAttended = await Ticket.countDocuments({
       eventId: { $in: eventIds },
       scannedAt: { $ne: null },
     });
 
-    // 5. Total revenue across all events
     const revenueResult = await Payment.aggregate([
       {
         $match: {
@@ -157,7 +149,6 @@ export const getCreatorSummary = async (
 
     const totalRevenue = revenueResult[0]?.total ?? 0;
 
-    // 6. Average attendance rate
     const averageAttendanceRate = totalTicketsSold
       ? Number(((totalAttended / totalTicketsSold) * 100).toFixed(2))
       : 0;
