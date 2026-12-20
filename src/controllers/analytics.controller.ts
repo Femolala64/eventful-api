@@ -45,6 +45,9 @@ export const getEventAnalytics = async (
       });
       return;
     }
+    // The cache sits behind the ownership check. The key is only the event id, so
+    // consulting it first would serve one creator's figures to another.
+    // A ticket sale changes these numbers; the 60 second TTL lets them self-correct.
     const key = `analytics:${eventId}`;
     const cached = cache.get(key);
     if (cached) {

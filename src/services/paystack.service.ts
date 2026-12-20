@@ -29,7 +29,7 @@ export async function initializePayment(
     },
     body: JSON.stringify({
       email,
-      amount: amountInNaira * 100,
+      amount: amountInNaira * 100, // Paystack counts in kobo; we store naira.
       reference,
     }),
   });

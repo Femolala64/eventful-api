@@ -43,6 +43,8 @@ export const startPayment = async function (
       });
     }
     const reference = `evt-${randomUUID()}`;
+    // Written before Paystack is called, so a failure mid-request still leaves a
+    // record to reconcile against rather than a real payment with nothing on our side.
     await Payment.create({
       reference,
       amount: event.price,
@@ -89,6 +91,8 @@ export const confirmPayment = async function (
         message: "Payment not found",
       });
     }
+    // Paystack returns the browser here and people refresh. Without this guard,
+    // one payment issues a second ticket.
     if (payment.status === "success") {
       let ticket = await Ticket.findOne({ paymentId: payment._id });
       if (!ticket) {

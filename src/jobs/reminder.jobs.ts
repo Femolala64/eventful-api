@@ -5,7 +5,8 @@ export function startReminderJob() {
   cron.schedule("* * * * *", async () => {
     try {
       const now = new Date();
-
+      // Condition-based rather than clock-based: on a host that sleeps when idle, a
+      // missed tick is picked up on the next pass instead of being lost.
       const dueReminders = await Reminder.find({
         sent: false,
         sendAt: { $lte: now },
