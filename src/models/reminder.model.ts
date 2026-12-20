@@ -1,12 +1,5 @@
 import { Schema, model, Types } from "mongoose";
 
-// reminder.model.ts
-//   userId, eventId — Types.ObjectId, ref + required + index
-//   ticketId?: Types.ObjectId   ← no ref needed on the interface, but ref: "Ticket" in the schema
-//   sendAt — Date, required, index: true
-//   sent — boolean, default false
-//   timestamps
-
 export interface IReminder {
   userId: Types.ObjectId;
   eventId: Types.ObjectId;

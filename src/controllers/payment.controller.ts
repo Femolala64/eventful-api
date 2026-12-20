@@ -7,6 +7,7 @@ import User from "../models/user.model";
 import { initializePayment, verifyPayment } from "../services/paystack.service";
 import { isValidObjectId } from "mongoose";
 import { generateQrDataUrl } from "../services/qr.service";
+import { createRemindersForTicket } from "../services/reminder.service";
 
 export const startPayment = async function (
   req: Request,
@@ -132,6 +133,17 @@ export const confirmPayment = async function (
       paymentId: payment._id,
       qrToken: randomUUID(),
     });
+
+    const event = await Event.findById(payment.eventId);
+    if (event) {
+      await createRemindersForTicket(
+        payment.eventeeId.toString(),
+        payment.eventId.toString(),
+        ticket._id.toString(),
+        event.startsAt,
+        event.reminderOffsets,
+      );
+    }
     const qrCode = await generateQrDataUrl(ticket.qrToken);
 
     return res.status(201).json({

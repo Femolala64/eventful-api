@@ -4,6 +4,9 @@ import authRoutes from "./routes/auth.routes";
 import eventRoutes from "./routes/event.routes";
 import paymentRoutes from "./routes/payment.routes";
 import ticketRoutes from "./routes/ticket.routes";
+import reminderRoutes from "./routes/reminder.routes";
+import analyticsRoutes from "./routes/analytics.routes";
+import shareRoutes from "./routes/share.routes";
 import rateLimit from "express-rate-limit";
 
 const app = express();
@@ -15,6 +18,9 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/tickets", ticketRoutes);
+app.use("/api/v1/reminders", reminderRoutes);
+app.use("/api/v1/analytics", analyticsRoutes);
+app.use("/api/v1/share", shareRoutes);
 
 app.get("/health", (req, res) => {
   res.json({
